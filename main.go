@@ -56,11 +56,12 @@ type job struct {
 }
 
 func main() {
+	seed := flag.String("url", "https://maxalex.xyz", "URL to start crawling from")
 	find := flag.String("find", "", "word or character to count on each crawled page")
 	maxPages := flag.Int("max", 25, "maximum number of pages to fetch")
 	flag.Parse()
 
-	_, err := crawl("https://maxalex.xyz", config{find: *find, maxPages: *maxPages})
+	_, err := crawl(*seed, config{find: *find, maxPages: *maxPages})
 	if err != nil {
 		log.Fatal(err)
 	}
