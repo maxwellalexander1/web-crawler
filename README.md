@@ -55,11 +55,3 @@ latency:      avg <1ms, max 2ms
 
 That benchmark measures the crawler's own overhead and scheduling on localhost; real sites are dominated by network latency and robots.txt rules (e.g. Wikipedia was ~100ms/page, ~13 pages/sec with 4 workers).
 
-## Sandbox alternatives
-
-If you don't want to hammer a live site while debugging:
-
-- **Local fake site:** a small Python server that serves a seed page and thousands of linked pages — used for the 10k benchmark above (fast, deterministic, no network).
-- **Kiwix offline Wikipedia:** `kiwix-serve` on a local ZIM dump gives zero-latency responses with realistic link density.
-- **[books.toscrape.com](https://books.toscrape.com/):** purpose-built scraping sandbox (~1,000 books); a `-max 1000` run reached 586 pages within depth 2 at ~40 pages/sec, avg 95ms. Good warm-up before stress testing.
-
