@@ -24,4 +24,34 @@ My web crawler will crawl the popular western news sites and any independent sou
 
 I will measure how fast the web crawler is able to index sites and how reliable the web crawler is. Specifically uptime, throughput and latency.
 
+# How to run
+
+```bash
+go build -o web-crawler .
+./web-crawler -url https://maxalex.xyz -find the -max 25
+```
+
+- `-url`: page to start crawling from
+- `-find`: optional word or character to count in page text
+- `-max`: maximum number of pages to try to crawl
+
+The crawler sends a `web-crawler/0.1` User-Agent, checks `robots.txt` (including `Crawl-delay`), deduplicates URLs, stays on the starting host, and uses a 4-worker pool. At the end it prints duration, pages fetched/failed/blocked, throughput, latency (avg/min/p95/max), and match count.
+
+# How I tested it
+
+- `go vet ./...` and `go build` after each change.
+- A temporary unit test for the robots.txt parser: bot-specific groups vs `*`, longest-prefix Allow/Disallow matching, and Crawl-delay parsing.
+- Ran it against my own site (`https://maxalex.xyz`) and a 20-page run against `https://en.wikipedia.org` to confirm real-world robots blocking and latency.
+- Ran `go run -race .` to check the worker pool for data races.
+- 10k-page benchmark against a local Python server (seed page linking to 9,999 pages) with 4 workers, no search term:
+
+```
+duration:     470ms
+pages:        10000 fetched, 0 failed, 0 blocked
+success rate: 100.0%
+throughput:   21298.18 pages/sec
+latency:      avg <1ms, max 2ms
+```
+
+That benchmark measures the crawler's own overhead and scheduling on localhost; real sites are dominated by network latency and robots.txt rules (e.g. Wikipedia was ~100ms/page, ~13 pages/sec with 4 workers).
 
